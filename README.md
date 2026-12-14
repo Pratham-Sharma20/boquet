@@ -1,37 +1,80 @@
 # Bouquet Point-Lines
 
-This project draws a hand-tied bouquet of blue hydrangeas, white roses, leaves,
-stems, and a blue ribbon. It creates the artwork procedurally: JavaScript
-computes thousands of colored points and line segments, and WebGL renders and
-animates them. It does not load image assets or use a 3D model.
+This project opens with a playful anniversary note, then reveals a hand-tied
+bouquet of blue hydrangeas, white roses, leaves, stems, and a blue ribbon. The
+artwork is procedural: JavaScript computes colored points and line segments,
+and WebGL renders and animates them. The updated bouquet uses a candy-colored
+palette, three-level cel shading, and sampled ink-color points along petal and
+leaf edges for a cartoon outline. It does not load image assets or use a 3D
+model.
 
-The whole site is [boquet.html](./boquet.html): HTML, CSS, JavaScript, and both
-WebGL shaders are inline. There is no framework, build step, or package
-installation.
+The site is one experience with separate files so it is straightforward to
+extend:
 
+- [index.html](./index.html) is the root entry point. Its button reveals the
+  bouquet without navigating away.
+- [styles.css](./styles.css) contains the cartoon-inspired visuals, layout,
+  responsive styles, and reduced-motion behavior. It also provides the same
+  pastel gradient behind the intro and the transparent bouquet canvas.
+- `src/main.js` handles the intro, loading, and screen transitions.
+- `src/bouquet-geometry.js` generates the bouquet and contains the shape and
+  vector math described below.
+- `src/bouquet-renderer.js` uploads the geometry and renders/animates it with
+  WebGL.
+- `src/scene-page.js` powers the optional direct bouquet page at
+  [boquet.html](./boquet.html).
+
+The HTML pages load native JavaScript modules directly. There is no framework,
+bundler, build step, or package installation.
+
+## Run locally
+
+Because the project uses JavaScript modules, serve it over HTTP rather than
+opening an HTML file directly. Open PowerShell in this directory and run:
+
+```powershell
+py -m http.server 8000
+```
+
+Visit <http://localhost:8000/> for the intro, or
+<http://localhost:8000/boquet.html> to open the bouquet directly.
+
+## Controls
+
+- Select **Open your flowers** to reveal the bouquet.
+- Move the pointer to gently rotate the bouquet.
+- Press **Space** to pause or resume animation.
+- Select **Read my note again**, or press **Escape**, to return to the intro.
 
 ## Rendering pipeline
 
-1. `buildScene()` describes bloom centers, directions, sizes, leaves, stems,
-   and ribbon.
-2. `addRose()`, `addHead()`, `addLeaf()`, and `addStem()` create their parts.
+1. `src/main.js` waits for the visitor to open the bouquet, then calls
+   `mountBouquet()` in `src/bouquet-renderer.js`.
+2. The renderer calls `buildBouquetGeometry()` in
+   `src/bouquet-geometry.js`. Its `buildScene()` describes bloom centers,
+   directions, sizes, leaves, stems, and ribbon.
+3. `addRose()`, `addHead()`, `addLeaf()`, and `addStem()` create their parts.
    `petalSurface()` is the shared surface generator for petals, sepals, and
    leaves.
-3. Surface locations are sampled and written to `PTS`; fine decorative
+4. Surface locations are sampled and written to `PTS`; fine decorative
    segments go into `HAIR`; faint background connections go into `CONN`.
-4. Each packed vertex has 11 floats: position (3), color (3), animated
+   `store()` keeps each collection in a preallocated `Float32Array`, and
+   `put()` doubles its capacity if more room is needed.
+5. Each packed vertex has 11 floats: position (3), color (3), animated
    direction/vector (3), seed (1), and tip flag (1).
-5. `buf()` uploads the arrays to GPU buffers once. `frameLoop()` updates time
+6. `buf()` uploads the arrays to GPU buffers once. `frameLoop()` updates time
    and rotation, then the vertex shader animates and projects the vertices.
    Surface points are drawn first; transparent lines are drawn afterward.
 
-The artwork is a point cloud rather than a polygon mesh. The lines add small
-details and depth cues between those points.
+The artwork is a point cloud rather than a polygon mesh. Ink-colored points
+sampled along petal edges create the outline effect; lines add fine details and
+depth cues between the colored points.
 
 ## Math helpers
 
-The helper functions near the start of the script are the building blocks for
-the geometry:
+The helper functions in `src/bouquet-geometry.js` are the building blocks for
+the geometry. The WebGL shader and animation logic are in
+`src/bouquet-renderer.js`.
 
 | Helper | What it computes | Why the scene uses it |
 | --- | --- | --- |
@@ -160,17 +203,24 @@ flips the normal if their dot product is negative. The normal is then rotated
 to world space with `frame.dir()`.
 
 Lighting uses a fixed unit vector `LIGHT`. The diffuse term is
-`max(0, dot(normal, LIGHT))`: a normal facing the light has a positive dot
-product, while one facing away contributes zero. The final brightness also
-includes a base brightness, a gradual adjustment along the petal, a small
-random variation, and the optional `ao` factor. Color gradients are blended
-with `mix3()` before `shade()` applies brightness.
+`diff = max(0, dot(normal, LIGHT))`: a normal facing the light has a positive
+dot product, while one facing away contributes zero. Instead of continuously
+shading every point, the code quantizes `diff` into three brightness bands:
+`1.1` above `0.6`, `0.82` above `0.28`, and `0.64` otherwise. This creates
+the flat, poster-like cel-shading. The result is softened by the optional
+`ao` factor for florets. `shade()` multiplies each color channel by that
+brightness.
 
 The `mode` argument chooses the color logic:
 
 - `leaf` blends dark and light greens and adds a center vein and side veins.
 - `sepal` blends blues, violet, and pale edges.
 - `petal` blends cream and white, then adds cool shadows and vein-like detail.
+
+After shading, `addPetal()` samples additional points with `v = -1` or `v = 1`
+along the two sides of the petal. These use a mode-specific ink color rather
+than the fill color. They are point-sampled outlines, not a separate vector
+stroke, so the contour keeps the hand-drawn point-cloud texture.
 
 ## Placing the flowers
 
@@ -268,9 +318,9 @@ prevents the bouquet from moving as one rigid object.
 Each vertex receives three layers:
 
 ```text
-p += 0.045 * flow(p, time)
-p += 0.012 * flow(3.7*p + 4, 1.9*time)
-p += 0.0035 * per-seed sine offsets
+p += 0.055 * flow(p, time)
+p += 0.004 * flow(3.7*p + 4, 1.9*time)
+p += 0.0012 * per-seed sine offsets
 ```
 
 The first layer is the broad drift; the second is smaller, faster detail; the
@@ -336,9 +386,34 @@ does not cause a large animation jump.
 ## Deploy to Vercel
 
 This is a static HTML site; it needs no build command. [vercel.json](./vercel.json)
-rewrites `/` to `/boquet.html` without changing the address shown in the
-browser. From this directory, deploy with:
+rewrites `/` to `/index.html`, so the intro is the first screen at the root.
+From this directory, deploy with:
 
 ```powershell
 vercel --prod
 ```
+
+
+## The full story flow
+
+intro note → bouquet → chocolate ice cream → special letter → calendar
+
+- `src/point-scene.js` is the shared WebGL renderer. `bouquet-renderer.js` and
+  `icecream-renderer.js` only pass their geometry and a few look settings.
+- `src/icecream-geometry.js` builds the double-scoop cone (with a smiling face).
+- `src/main.js` switches screens (`data-go="..."` on any button), builds each
+  3D scene the first time it is needed, opens the envelope and sends the date.
+- `src/calendar.js` is the date picker. Past days are disabled.
+- `api/confirm.js` is a Vercel serverless function that emails you the date.
+
+### Email setup (needed once)
+
+1. Make a free account at <https://resend.com> and create an API key.
+2. In Vercel: Project -> Settings -> Environment Variables, add
+   `RESEND_API_KEY` (the key) and `NOTIFY_EMAIL` (your email address).
+   With Resend's free test sender, `NOTIFY_EMAIL` must be the email you signed
+   up to Resend with.
+3. Redeploy. Test the calendar yourself once before sending the link.
+
+To try the email locally, use `npx vercel dev` instead of `py -m http.server`
+(the plain static server has no `/api`).

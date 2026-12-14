@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#fff4e8">
+    <meta name="description" content="A little anniversary adventure: a note, a bouquet, an ice cream, a letter, and a date.">
+    <title>One Year of Us</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <div class="experience" id="experience" data-stage="intro">
+      <main class="screen intro-screen is-active" id="intro-screen" data-screen="intro">
+        <div class="floating-shape floating-shape--left" aria-hidden="true">✦</div>
+        <div class="floating-shape floating-shape--right" aria-hidden="true">♥</div>
+
+        <article class="note-card">
+          <span class="note-sticker note-sticker--star" aria-hidden="true">✦</span>
+          <span class="note-sticker note-sticker--heart" aria-hidden="true">♡</span>
+
+          <svg class="flower-art" viewBox="0 0 240 170" role="img" aria-label="A playful drawing of a blue and white bouquet">
+            <path class="bouquet-wrap" d="M90 101 Q120 110 150 101 L143 153 Q120 163 97 153Z"/>
+            <path class="wrap-fold" d="M99 108 L105 149 M120 112 L120 155 M141 108 L136 149"/>
+            <path class="stem" d="M78 75 C84 98 94 119 105 137 M124 60 C122 91 122 116 125 137 M164 78 C157 101 149 120 144 137"/>
+            <path class="leaf" d="M96 115 C75 103 66 114 87 125 C92 122 95 119 96 115Z"/>
+            <path class="leaf" d="M141 119 C158 105 170 113 151 128 C146 126 143 123 141 119Z"/>
+            <path class="leaf" d="M120 129 C102 117 94 127 114 138 C118 136 120 132 120 129Z"/>
+            <path class="ribbon" d="M99 130 C118 138 133 138 151 128 L145 143 C129 149 113 147 101 141Z"/>
+            <path class="ribbon-tail" d="M110 140 L104 160 L122 150 L130 164 L133 143"/>
+            <g transform="translate(78 62)">
+              <g class="flower-head flower-head--blue">
+                <circle class="petal-blue" cx="0" cy="-13" r="13"/><circle class="petal-blue" cx="12" cy="-4" r="13"/>
+                <circle class="petal-blue" cx="8" cy="11" r="13"/><circle class="petal-blue" cx="-8" cy="11" r="13"/>
+                <circle class="petal-blue" cx="-13" cy="-4" r="13"/><circle class="flower-center" r="8"/>
+              </g>
+            </g>
+            <g transform="translate(124 47)">
+              <g class="flower-head flower-head--white">
+                <circle class="petal-white" cx="0" cy="-12" r="12"/><circle class="petal-white" cx="11" cy="-4" r="12"/>
+                <circle class="petal-white" cx="7" cy="10" r="12"/><circle class="petal-white" cx="-7" cy="10" r="12"/>
+                <circle class="petal-white" cx="-11" cy="-4" r="12"/><circle class="flower-center" r="7"/>
+              </g>
+            </g>
+            <g transform="translate(164 67)">
+              <g class="flower-head flower-head--blue flower-head--small">
+                <circle class="petal-blue" cx="0" cy="-11" r="11"/><circle class="petal-blue" cx="10" cy="-3" r="11"/>
+                <circle class="petal-blue" cx="6" cy="9" r="11"/><circle class="petal-blue" cx="-7" cy="9" r="11"/>
+                <circle class="petal-blue" cx="-10" cy="-3" r="11"/><circle class="flower-center" r="7"/>
+              </g>
+            </g>
+            <path class="sparkle" d="M43 40 L46 49 L55 52 L46 55 L43 64 L40 55 L31 52 L40 49Z"/>
+            <path class="sparkle sparkle--pink" d="M190 45 L192 51 L198 53 L192 55 L190 61 L188 55 L182 53 L188 51Z"/>
+          </svg>
+
+          <p class="eyebrow">A tiny note for my favorite person</p>
+          <h1>One whole year<br><span>of us!</span></h1>
+
+          <p class="note-copy">
+            One year ago today, I added you on Snapchat. I didn't know that day
+            I'd be adding you to my life, too.
+          </p>
+          <p class="note-copy note-copy--closing">
+            Here's to one year of us. I'm sorry I couldn't get you flowers, so
+            I made these for you instead.
+          </p>
+          <p class="little-signoff">Made with a little code and a lot of love.</p>
+
+          <button class="open-button" id="open-bouquet" type="button" data-go="bouquet" data-busy="Growing your bouquet…">
+            <span class="btn-label">Open your flowers</span>
+            <span class="button-flower" aria-hidden="true">✿</span>
+          </button>
+        </article>
+      </main>
+
+      <section class="screen bouquet-screen" id="bouquet-screen" data-screen="bouquet" aria-label="Your animated bouquet">
+        <canvas id="gl" aria-label="An animated point-cloud bouquet of blue flowers and white roses"></canvas>
+        <div class="scene-controls">
+          <button class="note-button" type="button" data-go="intro">Read my note again <span aria-hidden="true">↶</span></button>
+        </div>
+        <div class="story-card">
+          <p class="story-text">I couldn't get you flowers, so I grew you some. They never wilt, and they only bloom for you. 🌸</p>
+          <button class="next-button" type="button" data-go="icecream" data-busy="Scooping…"><span class="btn-label">But wait, there's more</span> <span aria-hidden="true">🍦</span></button>
+          <p class="scene-hint">Move your pointer to turn it <span aria-hidden="true">·</span> Space to pause</p>
+        </div>
+      </section>
+
+      <section class="screen bouquet-screen icecream-screen" id="icecream-screen" data-screen="icecream" aria-label="A smiling chocolate ice cream">
+        <canvas id="gl-icecream" aria-label="An animated point-cloud double-scoop chocolate ice cream with a smiling face"></canvas>
+        <div class="scene-controls">
+          <button class="note-button" type="button" data-go="bouquet"><span aria-hidden="true">↶</span> Back to the flowers</button>
+        </div>
+        <div class="story-card">
+          <p class="story-text">Flowers are pretty, but let's be honest: you'd pick chocolate ice cream any day. I know you wont even share it with anyone but mai cheen kar khaa lungaa 😂🍨🍫</p>
+          <button class="next-button" type="button" data-go="note"><span class="btn-label">Open my special note</span> <span aria-hidden="true">💌</span></button>
+          <p class="scene-hint">Move your pointer to turn it <span aria-hidden="true">·</span> Space to pause</p>
+        </div>
+      </section>
+
+      <section class="screen note-screen" id="note-screen" data-screen="note" aria-label="A special letter">
+        <button class="note-button letter-toggle" id="toggle-letter" type="button" aria-controls="letter" aria-expanded="false" hidden>Hide note</button>
+        <div class="note-stage">
+          <button class="envelope" id="envelope" type="button" aria-label="Open the letter">
+            <svg viewBox="0 0 260 190" aria-hidden="true">
+              <rect class="env-body" x="10" y="40" width="240" height="140" rx="16"/>
+              <path class="env-fold" d="M12 176 L112 104 M248 176 L148 104"/>
+              <path class="env-flap" d="M12 46 Q130 -6 248 46 L148 112 Q130 124 112 112 Z"/>
+              <path class="env-heart" d="M130 128 C108 108 112 90 126 92 C130 93 130 97 130 97 C130 97 130 93 134 92 C148 90 152 108 130 128Z"/>
+            </svg>
+            <span class="envelope-label">A letter, just for you</span>
+            <span class="envelope-tap">tap to open</span>
+          </button>
+
+          <article class="letter" id="letter" hidden>
+            <span class="note-sticker note-sticker--star" aria-hidden="true">✦</span>
+            <h2>Dear duffer,</h2>
+            <p>Aaj ki date is 16/12/2026. Tujhe toh yeh date normal hi lag rahi hogi na? Par sach bolu toh aaj ki date is not at all normal for me because today was the day when I decided to add you on Snap, and I never knew ki uss din ke baad se there would be no going back and you would become someone sooooo close to me 🥹. I genuinely feel like it was one of the best decisions I've ever made, or maybe it was the universe's sign that made me add you not just on Snap but also into my life 🫣.</p>
+            <p>You know, pata nahi kyuu but jab apni first baat hui thi na, us din aise laga hi nahi ki apn pehli baar baat kar rahe the. It felt more like apn ek dusre ko pehle se hi kaafi ache se jaante the and bas kaafi time baad waapas baat kar rahe ho 🤌. Uske baad pata nahi kaise, but dheere dheere apn aur close hote gaye, and today you are not just a part of my life, in fact tu meri ek aisi aadat ban gayi hai jise mai kabhi badalna hi nahi chahta 🥹🫶.</p>
+            <p>And jaise apn pehle baat kare the na ki pata nahi apn kab tak saath reh sakte hai, I honestly hate that part because if it were up to me, I'd want you by my side humeshaaa ke liye ♾️. I don't know if you feel the same way or not, but I genuinely hope ki apna yeh bond humesha aise hi bana rahe 🧿. Apn ko aaj ek saal ho gaya baat karte hueee, and I hope ki yeh count kabhi ruke hi na, bas humesha badhta rahe. One year down, and hopefully countless more to go 😉.</p>
+            <p>I agree abhi tak aisa nahi hai ki apn humesha ache se hi baat kare kabhi choti moti ladayi hui ya kabhi baat ache se nahi hui par still even though aise sab hua we are still frd bstt 🤜🤛 and i want us to be like this humesha abhi thoda selfish toh hona Banta hai na 😅😙. I don't want know what made you soo special to mee , i really appreciate it that you unknowingly became someone i can trust with anything, you are someone i would reach out to whenever I feel low ... You make me feel normal and that is one of the most important to meee, whenever I talk to you , you indirectly calm me down.</p>
+            <p>And one thing I really want you to know is that even if kabhi kuch ho jaaye apne beech, or things don't go the way we want them to, I'll always try every possible thing within my reach to fix whatever went wrong. Because I don't want to lose someone who has become this important to me. And agar kabhi mere efforts enough na rahe, toh even then I'll genuinely wish you all the happiness, love and beautiful things that you deserve. Because at the end of the day, your happiness will always matter to me 🥹👉👈.</p>
+            <p class="letter-sign">Happy one year of us knowing each other, duffer. I don't know what the future holds, but I really hope ki uss future mein apn dono ek dusre ke saath ho 🫂.</p>
+            <div class="letter-actions">
+              <button class="note-button" type="button" data-go="icecream"><span aria-hidden="true">↶</span> Back</button>
+              <button class="next-button" type="button" data-go="date"><span class="btn-label">One last thing</span> <span aria-hidden="true">📅</span></button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="screen date-screen" id="date-screen" data-screen="date" aria-label="Pick a date to go out">
+        <div class="scene-controls">
+          <button class="note-button" type="button" data-go="note"><span aria-hidden="true">↶</span> Back to my letter</button>
+        </div>
+        <article class="date-card" id="date-card">
+          <h2>Let's go out?</h2>
+          <p class="date-copy">Flowers, ice cream and a lot of feelings later, I think we've earned a proper day out. Pick the day that works for you and I'll make sure I'm free. 💛</p>
+          <div class="cal" id="cal">
+            <div class="cal-head">
+              <button class="cal-nav" id="cal-prev" type="button" aria-label="Previous month">‹</button>
+              <strong class="cal-title" id="cal-title" aria-live="polite"></strong>
+              <button class="cal-nav" id="cal-next" type="button" aria-label="Next month">›</button>
+            </div>
+            <div class="cal-week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+          <p class="picked" id="picked">Tap a day to choose it</p>
+          <button class="next-button confirm-button" id="confirm-date" type="button" disabled><span class="btn-label">Yes, this day!</span> <span aria-hidden="true">💌</span></button>
+          <p class="date-status" id="date-status" role="status" aria-live="polite"></p>
+        </article>
+
+        <article class="date-card date-done" id="date-done" hidden>
+          <svg class="done-heart" viewBox="0 0 120 110" aria-hidden="true"><path d="M60 100 C10 62 16 18 46 18 C56 18 60 28 60 28 C60 28 64 18 74 18 C104 18 110 62 60 100Z"/><circle cx="46" cy="52" r="5"/><circle cx="74" cy="52" r="5"/><path d="M52 66 Q60 74 68 66"/></svg>
+          <h2>It's a date!</h2>
+          <p class="done-day" id="done-day"></p>
+          <p class="date-copy">I've been told. Now start planning what to wear and where to eat, because I'm already smiling. 🥹</p>
+          <button class="note-button" id="change-date" type="button">Pick a different day</button>
+        </article>
+      </section>
+    </div>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  </body>
+</html>

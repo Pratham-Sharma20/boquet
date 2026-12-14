@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/boquet.html"
+      "destination": "/index.html"
     }
   ]
 }
