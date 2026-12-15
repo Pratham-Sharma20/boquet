@@ -1,19 +1,23 @@
 import { mountBouquet } from './bouquet-renderer.js';
+import { mountLilyBouquet } from './lily-bouquet-renderer.js';
 import { mountIceCream } from './icecream-renderer.js';
 import { initCalendar, prettyDate } from './calendar.js';
 
 const experience = document.getElementById('experience');
 const screens = [...document.querySelectorAll('.screen')];
 const toast = document.getElementById('toast');
+const backToFlowers = document.getElementById('back-to-flowers');
 
-// intro -> bouquet -> ice cream -> letter -> date
-const ORDER = ['intro', 'bouquet', 'icecream', 'note', 'date'];
+// intro -> choose -> bouquet / bouquet2 -> ice cream -> letter -> date
+const ORDER = ['intro', 'choose', 'bouquet', 'icecream', 'note', 'date'];
 const scenes = {
   bouquet: { canvas: 'gl', mount: mountBouquet, instance: null },
+  bouquet2: { canvas: 'gl-bouquet2', mount: mountLilyBouquet, instance: null },
   icecream: { canvas: 'gl-icecream', mount: mountIceCream, instance: null },
 };
 
 let stage = 'intro';
+let lastBouquet = 'choose';
 
 function say(message) {
   toast.textContent = message;
@@ -32,9 +36,14 @@ function showStage(next) {
     s.setAttribute('aria-hidden', String(!on));
   }
   for (const [name, scene] of Object.entries(scenes)) scene.instance?.setActive(name === next);
+  if (next === 'bouquet' || next === 'bouquet2') {
+    lastBouquet = next;
+    if (backToFlowers) backToFlowers.dataset.go = lastBouquet;
+  }
+  syncCaptionHeight(next);
   if (next === 'note') openLetter();
   screens.find(s => s.dataset.screen === next)
-    .querySelector('.letter-toggle:not([hidden]), .next-button:not(:disabled), .open-button')
+    .querySelector('#note-cover:not([aria-hidden="true"]), .choose-option:not(:disabled), .letter-toggle:not([hidden]), .next-button:not(:disabled), .open-button')
     ?.focus({ preventScroll: true });
 }
 
@@ -68,6 +77,7 @@ document.addEventListener('click', e => {
 
 window.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if (stage === 'bouquet2') return go('choose');
   const i = ORDER.indexOf(stage);
   if (i > 0) go(ORDER[i - 1]);
 });
@@ -85,36 +95,47 @@ function drift(screenName, chars) {
   }
   document.querySelector(`[data-screen="${screenName}"]`).prepend(layer);
 }
+drift('choose', ['💐', '🌹', '🌸', '✨']);
 drift('note', ['💗', '✨', '🌸', '💌']);
 drift('date', ['💛', '🍦', '✨', '💗']);
 
-// ---------- opening the note ----------
-const envelope = document.getElementById('envelope');
+// ---------- opening & flipping the note ----------
+const noteFlip = document.getElementById('note-flip');
+const noteCover = document.getElementById('note-cover');
 const letter = document.getElementById('letter');
 const noteScreen = document.getElementById('note-screen');
 const letterToggle = document.getElementById('toggle-letter');
 let letterScrollTop = 0;
 
-function openLetter() {
-  envelope.hidden = true;
-  letter.hidden = false;
-  letterToggle.hidden = false;
-  letterToggle.setAttribute('aria-expanded', 'true');
-  letterToggle.textContent = 'Hide note';
-  noteScreen.scrollTop = 0;
-}
-
-letterToggle.addEventListener('click', () => {
-  const showLetter = letter.hidden;
-  if (!showLetter) letterScrollTop = noteScreen.scrollTop;
-  letter.hidden = !showLetter;
-  letterToggle.setAttribute('aria-expanded', String(showLetter));
-  letterToggle.textContent = showLetter ? 'Hide note' : 'Show note';
-  if (showLetter) {
+function setNoteFlipped(flipped) {
+  if (!flipped && noteFlip.classList.contains('is-flipped')) {
+    letterScrollTop = noteScreen.scrollTop;
+  }
+  noteFlip.classList.toggle('is-flipped', flipped);
+  noteCover.inert = flipped;
+  noteCover.setAttribute('aria-hidden', String(flipped));
+  letter.inert = !flipped;
+  letter.setAttribute('aria-hidden', String(!flipped));
+  letterToggle.setAttribute('aria-expanded', String(flipped));
+  letterToggle.textContent = flipped ? 'Show image' : 'Read note';
+  if (flipped) {
     requestAnimationFrame(() => { noteScreen.scrollTop = letterScrollTop; });
   } else {
     noteScreen.scrollTop = 0;
   }
+}
+
+function openLetter() {
+  letterScrollTop = 0;
+  setNoteFlipped(false);
+}
+
+noteCover.addEventListener('click', () => {
+  setNoteFlipped(true);
+});
+
+letterToggle.addEventListener('click', () => {
+  setNoteFlipped(!noteFlip.classList.contains('is-flipped'));
 });
 
 // ---------- picking the date ----------
@@ -176,5 +197,36 @@ document.getElementById('change-date').addEventListener('click', () => {
   done.hidden = true;
   card.hidden = false;
 });
+
+// ---------- collapsible scene notes & dynamic canvas clearance ----------
+function syncCaptionHeight(screenName) {
+  const screenEl = document.querySelector(`.bouquet-screen[data-screen="${screenName}"]`);
+  const storyCard = screenEl?.querySelector('.story-card');
+  if (!screenEl || !storyCard) return;
+  const bottomGap = window.innerWidth <= 560 ? 14 : 18;
+  screenEl.style.setProperty('--caption-h', `${storyCard.offsetHeight + bottomGap}px`);
+  window.dispatchEvent(new Event('resize'));
+}
+
+const storyObserver = typeof ResizeObserver !== 'undefined'
+  ? new ResizeObserver(entries => {
+    for (const entry of entries) {
+      const screenEl = entry.target.closest('.bouquet-screen[data-screen]');
+      if (screenEl && screenEl.dataset.screen === stage) syncCaptionHeight(stage);
+    }
+  })
+  : null;
+
+for (const storyCard of document.querySelectorAll('.bouquet-screen .story-card')) {
+  storyObserver?.observe(storyCard);
+  const toggle = storyCard.querySelector('.story-toggle');
+  toggle?.addEventListener('click', () => {
+    const collapsed = storyCard.classList.toggle('is-collapsed');
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.textContent = collapsed ? 'Show note ▴' : 'Hide note ▾';
+    const screenEl = storyCard.closest('.bouquet-screen[data-screen]');
+    if (screenEl) syncCaptionHeight(screenEl.dataset.screen);
+  });
+}
 
 showStage('intro');

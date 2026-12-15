@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <title>Lily and Rose Bouquet</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module">
+      import { mountLilyBouquet } from './src/lily-bouquet-renderer.js';
+
+      try {
+        const scene = mountLilyBouquet(document.getElementById('gl'));
+        scene.setActive(true);
+      } catch (error) {
+        console.error('Unable to start the lily bouquet scene.', error);
+        document.getElementById('scene-error').textContent = 'This part needs a browser with WebGL turned on.';
+      }
+    </script>
+  </head>
+  <body class="scene-only">
+    <main class="bouquet-screen" aria-label="Your animated lily and rose bouquet">
+      <canvas id="gl" aria-label="An animated point-cloud bouquet of pink and white lilies with red, blush, and peach roses"></canvas>
+      <div class="scene-controls">
+        <a class="note-button" href="/">Read my note again <span aria-hidden="true">↶</span></a>
+      </div>
+      <p class="scene-hint">Move your pointer to turn the bouquet <span aria-hidden="true">·</span> Press Space to pause or play</p>
+      <p class="scene-error" id="scene-error" role="alert"></p>
+    </main>
+  </body>
+</html>
