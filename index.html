@@ -183,7 +183,7 @@
                 <p class="letter-sign">Happy one year of us knowing each other, duffer. I don't know what the future holds, but I really hope ki uss future mein apn dono ek dusre ke saath ho 🫂.</p>
                 <div class="letter-actions">
                   <button class="note-button" type="button" data-go="icecream"><span aria-hidden="true">↶</span> Back</button>
-                  <button class="next-button" type="button" data-go="date"><span class="btn-label">One last thing</span> <span aria-hidden="true">📅</span></button>
+                  <button class="next-button" type="button" data-go="video"><span class="btn-label">Something I cherish</span> <span aria-hidden="true">🎥</span></button>
                 </div>
               </article>
             </div>
@@ -191,9 +191,46 @@
         </div>
       </section>
 
-      <section class="screen date-screen" id="date-screen" data-screen="date" aria-label="Pick a date to go out">
+      <section class="screen video-screen" id="video-screen" data-screen="video" aria-label="A cherished video">
         <div class="scene-controls">
           <button class="note-button" type="button" data-go="note"><span aria-hidden="true">↶</span> Back to my letter</button>
+        </div>
+        <article class="video-card" id="video-card">
+          <span class="note-sticker note-sticker--star" aria-hidden="true">✦</span>
+          <span class="note-sticker note-sticker--heart" aria-hidden="true">♡</span>
+
+          <div class="video-note-panel" id="video-note-panel">
+            <p class="eyebrow">A little piece of you</p>
+            <h2>Before you press play…</h2>
+            <p class="video-note-copy">This is genuinely something that I cherish soo muchhh 🥹🫠. I find you incredibly attractive and beautiful in this video, and the best part is that it has almost all of my favourite things in one place, which is basically YOUUU 🤭. Your pretttyyy little smilee, the way you look in this video and especially that last little pouttt you makeee 😭🫶. I swear, I don't think you realise how adorable you look in that momenttt. It's one of those videos that I can keep coming back to and still end up smiling every single time. There's just something about it that makes it so special to me, and honestly, I don't think I'll ever be able to get this video out of my minddd. It's a little piece of you that I'll always cherishhh 🥹💗</p>
+            <div class="video-actions">
+              <button class="next-button" id="play-cherish-video" type="button"><span class="btn-label">Watch the video</span> <span aria-hidden="true">🎬</span></button>
+            </div>
+          </div>
+
+          <div class="video-player-panel" id="video-player-panel" hidden>
+            <div class="video-frame">
+              <video
+                id="cherish-video"
+                controls
+                playsinline
+                preload="metadata"
+                poster="https://res.cloudinary.com/dyx1hoy0l/video/upload/so_0,f_auto,q_auto/v1797327354/lv_0_20261215133626_100mb_uzyt5x.jpg"
+                src="https://res.cloudinary.com/dyx1hoy0l/video/upload/f_auto,q_auto:good/v1797327354/lv_0_20261215133626_100mb_uzyt5x.mp4"
+              ></video>
+              <p class="video-placeholder" id="video-placeholder" hidden>Add your cloud video URL to <code>#cherish-video</code> to play it here. 🎥</p>
+            </div>
+            <div class="video-actions video-actions--split">
+              <button class="note-button" id="show-video-note" type="button"><span aria-hidden="true">↶</span> Read note again</button>
+              <button class="next-button" type="button" data-go="date"><span class="btn-label">One last thing</span> <span aria-hidden="true">📅</span></button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="screen date-screen" id="date-screen" data-screen="date" aria-label="Pick a date to go out">
+        <div class="scene-controls">
+          <button class="note-button" type="button" data-go="video"><span aria-hidden="true">↶</span> Back to the video</button>
         </div>
         <article class="date-card" id="date-card">
           <h2>Let's go out?</h2>

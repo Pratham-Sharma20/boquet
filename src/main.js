@@ -8,8 +8,8 @@ const screens = [...document.querySelectorAll('.screen')];
 const toast = document.getElementById('toast');
 const backToFlowers = document.getElementById('back-to-flowers');
 
-// intro -> choose -> bouquet / bouquet2 -> ice cream -> letter -> date
-const ORDER = ['intro', 'choose', 'bouquet', 'icecream', 'note', 'date'];
+// intro -> choose -> bouquet / bouquet2 -> ice cream -> letter -> video -> date
+const ORDER = ['intro', 'choose', 'bouquet', 'icecream', 'note', 'video', 'date'];
 const scenes = {
   bouquet: { canvas: 'gl', mount: mountBouquet, instance: null },
   bouquet2: { canvas: 'gl-bouquet2', mount: mountLilyBouquet, instance: null },
@@ -42,9 +42,13 @@ function showStage(next) {
   }
   syncCaptionHeight(next);
   if (next === 'note') openLetter();
-  screens.find(s => s.dataset.screen === next)
-    .querySelector('#note-cover:not([aria-hidden="true"]), .choose-option:not(:disabled), .letter-toggle:not([hidden]), .next-button:not(:disabled), .open-button')
-    ?.focus({ preventScroll: true });
+  if (next === 'video') openVideoScreen();
+  else cherishVideo?.pause();
+  const activeScreen = screens.find(s => s.dataset.screen === next);
+  if (activeScreen) {
+    activeScreen.tabIndex = -1;
+    activeScreen.focus({ preventScroll: true });
+  }
 }
 
 // Scenes are built the first time they're needed, with a friendly label while the points are made.
@@ -96,7 +100,9 @@ function drift(screenName, chars) {
   document.querySelector(`[data-screen="${screenName}"]`).prepend(layer);
 }
 drift('choose', ['💐', '🌹', '🌸', '✨']);
+drift('choose', ['💐', '🌹', '🌸', '✨']);
 drift('note', ['💗', '✨', '🌸', '💌']);
+drift('video', ['🎥', '💗', '✨', '🥹']);
 drift('date', ['💛', '🍦', '✨', '💗']);
 
 // ---------- opening & flipping the note ----------
@@ -136,6 +142,34 @@ noteCover.addEventListener('click', () => {
 
 letterToggle.addEventListener('click', () => {
   setNoteFlipped(!noteFlip.classList.contains('is-flipped'));
+});
+
+// ---------- cherished video ----------
+const videoNotePanel = document.getElementById('video-note-panel');
+const videoPlayerPanel = document.getElementById('video-player-panel');
+const cherishVideo = document.getElementById('cherish-video');
+const videoPlaceholder = document.getElementById('video-placeholder');
+const playCherishVideo = document.getElementById('play-cherish-video');
+const showVideoNote = document.getElementById('show-video-note');
+
+function openVideoScreen() {
+  cherishVideo?.pause();
+  if (videoNotePanel) videoNotePanel.hidden = false;
+  if (videoPlayerPanel) videoPlayerPanel.hidden = true;
+}
+
+playCherishVideo?.addEventListener('click', () => {
+  if (videoNotePanel) videoNotePanel.hidden = true;
+  if (videoPlayerPanel) videoPlayerPanel.hidden = false;
+  const hasSrc = Boolean(cherishVideo?.getAttribute('src')?.trim());
+  if (videoPlaceholder) videoPlaceholder.hidden = hasSrc;
+  if (hasSrc) cherishVideo.play().catch(() => {});
+});
+
+showVideoNote?.addEventListener('click', () => {
+  cherishVideo?.pause();
+  if (videoPlayerPanel) videoPlayerPanel.hidden = true;
+  if (videoNotePanel) videoNotePanel.hidden = false;
 });
 
 // ---------- picking the date ----------
